@@ -65,7 +65,7 @@ function ComposeContent() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Send failed');
-      setSent((prev) => new Set([...prev, idx]));
+      setSent((prev) => new Set(Array.from(prev).concat(idx)));
     } catch (e: any) {
       setError(e.message);
     } finally {

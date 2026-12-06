@@ -19,15 +19,10 @@ export async function POST(req: NextRequest) {
 
     if (file.name.endsWith('.pdf')) {
       try {
-        // Use dynamic import with error handling
-        // pdf-parse reads binary PDF and extracts raw text
-        const pdfParse = require('pdf-parse');
-        const result = await pdfParse(buffer);
-        text = result.text;
-      } catch (e) {
-        console.error('PDF parse error, falling back to raw text:', e);
-        // Fallback: try reading as text (works for text-based PDFs)
+        // Try reading as text (works for text-based PDFs)
         text = buffer.toString('utf-8').replace(/[^\x20-\x7E\n\r\t]/g, ' ');
+      } catch (e) {
+        text = '';
       }
     } else {
       // Plain text / DOC
