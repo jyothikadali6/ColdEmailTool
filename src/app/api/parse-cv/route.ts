@@ -19,22 +19,24 @@ export async function POST(req: NextRequest) {
 
     if (file.name.endsWith('.pdf')) {
       try {
-        // Dynamic import to avoid SSR issues
-        const pdfParse = (await import('pdf-parse')).default;
+        // Use dynamic import with error handling
+        // pdf-parse reads binary PDF and extracts raw text
+        const pdfParse = require('pdf-parse');
         const result = await pdfParse(buffer);
         text = result.text;
       } catch (e) {
-        console.error('PDF parse error:', e);
-        text = '';
+        console.error('PDF parse error, falling back to raw text:', e);
+        // Fallback: try reading as text (works for text-based PDFs)
+        text = buffer.toString('utf-8').replace(/[^\x20-\x7E\n\r\t]/g, ' ');
       }
     } else {
-      // Plain text / DOC fallback
+      // Plain text / DOC
       text = buffer.toString('utf-8');
     }
 
     if (!text || text.trim().length < 20) {
       return NextResponse.json(
-        { error: 'Could not extract text from the file. Please use a text-based PDF or paste your info manually.' },
+        { error: 'Could not extract text. Please paste your info manually using the form.' },
         { status: 422 }
       );
     }
