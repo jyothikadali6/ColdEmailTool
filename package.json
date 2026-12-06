@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "node scripts/seed-db.js && next build",
+    "dev": "node scripts/seed-db.js && next dev",
+    "build": "node -e \"if(process.env.POSTGRES_URL){require('./scripts/seed-pg.js')}else{require('./scripts/seed-db.js')}\" && next build",
     "start": "next start",
     "lint": "next lint",
-    "db:init": "node scripts/seed-db.js"
+    "db:seed": "node scripts/seed-db.js"
   },
   "dependencies": {
     "next": "14.2.5",
@@ -22,6 +22,7 @@
     "postcss": "^8",
     "better-sqlite3": "^11.0.0",
     "@types/better-sqlite3": "^7.6.11",
+    "@vercel/postgres": "^0.10.0",
     "nodemailer": "^6.9.14",
     "@types/nodemailer": "^6.4.15",
     "lucide-react": "^0.400.0",
@@ -29,8 +30,7 @@
     "tailwind-merge": "^2.4.0",
     "framer-motion": "^11.3.8"
   },
-  "overrides": {
-    "semver": "^7.5.4",
-    "word-wrap": "^1.2.4"
+  "engines": {
+    "node": ">=18 <26"
   }
 }
