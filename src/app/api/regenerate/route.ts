@@ -14,9 +14,9 @@ export async function POST(req: NextRequest) {
     if (IS_POSTGRES) {
       const sql = await getPgDb();
       const pr = await sql`SELECT * FROM user_profiles WHERE id = ${Number(profileId)}`;
-      profile = pr.rows[0] as UserProfile;
+      profile = pr[0] as UserProfile;
       const fr = await sql`SELECT f.*, s.name AS startup_name, s.sector AS startup_sector, s.city AS startup_city, s.stage AS startup_stage FROM founders f JOIN startups s ON f.startup_id = s.id WHERE f.id = ${Number(founderId)}`;
-      founder = fr.rows[0] as Founder;
+      founder = fr[0] as Founder;
     } else {
       const db = getDb();
       profile = db.prepare('SELECT * FROM user_profiles WHERE id = ?').get(Number(profileId)) as UserProfile;
@@ -25,9 +25,8 @@ export async function POST(req: NextRequest) {
 
     if (!profile || !founder) return NextResponse.json({ error: 'Not found' }, { status: 404 });
 
-    const groqKey = process.env.GROQ_API_KEY;
     const match = scoreMatch(profile, founder);
-    const { subject, body } = await generateEmailWithAI(profile, match, groqKey);
+    const { subject, body } = await generateEmailWithAI(profile, match, process.env.GROQ_API_KEY);
 
     if (IS_POSTGRES) {
       const sql = await getPgDb();
