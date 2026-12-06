@@ -91,3 +91,4 @@ See methodology doc for founder email finding approach and verification costs.
 ## No API keys required
 
 The app runs fully offline (except SMTP sends). Rule-based CV parsing and email templates require zero external calls.
+
